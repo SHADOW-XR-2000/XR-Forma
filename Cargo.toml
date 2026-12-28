@@ -1,0 +1,24 @@
+[workspace]
+resolver = "2"
+members = ["crates/max-geom", "crates/max-core", "crates/max-render", "crates/max-app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+glam = "0.29"
+eframe = { version = "0.31", default-features = false, features = ["wgpu", "default_fonts", "wayland", "x11"] }
+wgpu = "24"
+bytemuck = { version = "1", features = ["derive"] }
+max-geom = { path = "crates/max-geom" }
+max-core = { path = "crates/max-core" }
+max-render = { path = "crates/max-render" }
+
+[profile.dev]
+opt-level = 1
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
