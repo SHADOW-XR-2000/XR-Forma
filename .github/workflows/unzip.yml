@@ -1,12 +1,15 @@
-name: Extract ZIP without overwriting
+name: Manual Extract ZIP (No Overwrite)
 
 on:
-  push:
-    paths:
-      - '**.zip' # Запуск при загрузке любого ZIP-архива
+  workflow_dispatch:
+    inputs:
+      zip_path:
+        description: 'Путь и имя ZIP-архива (например: archive.zip или folder/data.zip)'
+        required: true
+        type: string
 
 permissions:
-  contents: write # Права на запись изменений в репозиторий
+  contents: write
 
 jobs:
   unzip:
@@ -15,22 +18,27 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract ZIP files (no overwrite)
+      - name: Extract specified ZIP file
         run: |
-          # Ищем все zip-файлы и распаковываем их
-          find . -name "*.zip" -print0 | while IFS= read -r -d '' file; do
-            dir=$(dirname "$file")
-            # Флаг -n запрещает перезапись существующих файлов
-            unzip -n "$file" -d "$dir"
-            # Удаляем исходный архив после распаковки (уберите строку, если архив нужно оставить)
-            rm "$file"
-          done
+          FILE="${{ inputs.zip_path }}"
+          
+          # Проверяем, существует ли указанный файл
+          if [ ! -f "$FILE" ]; then
+            echo "Ошибка: Файл '$FILE' не найден в репозитории!"
+            exit 1
+          fi
+
+          # Определяем папку, в которой лежит архив, и распаковываем туда без перезаписи (-n)
+          DIR=$(dirname "$FILE")
+          unzip -n "$FILE" -d "$DIR"
+          
+          # Удаляем архив после распаковки (удалите эту строку, если архив нужно сохранить)
+          rm "$FILE"
 
       - name: Commit and push extracted files
         run: |
           git config --local user.email "github-actions[bot]@https://github.com"
           git config --local user.name "github-actions[bot]"
           git add .
-          # Делаем коммит только если появились новые файлы
-          git diff-index --quiet HEAD || git commit -m "Extract ZIP archive without overwriting"
+          git diff-index --quiet HEAD || git commit -m "Extract ${{ inputs.zip_path }} without overwriting"
           git push
