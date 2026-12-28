@@ -1,0 +1,8 @@
+[package]
+name = "max-core"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+glam = { workspace = true }
+max-geom = { workspace = true }

@@ -1,0 +1,22 @@
+[package]
+name = "max-app"
+version.workspace = true
+edition.workspace = true
+build = "build.rs"
+
+# Имя exe: target/release/3d-shadow-xr(.exe). Заголовок окна и название
+# продукта — «3D SHADOW XR» (пробелы в имени файла Cargo не любит).
+[[bin]]
+name = "3d-shadow-xr"
+path = "src/main.rs"
+
+[dependencies]
+glam = { workspace = true }
+eframe = { workspace = true }
+png = "0.17"
+max-geom = { workspace = true }
+max-core = { workspace = true }
+max-render = { workspace = true }
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"

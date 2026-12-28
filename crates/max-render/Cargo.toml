@@ -1,0 +1,15 @@
+[package]
+name = "max-render"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+glam = { workspace = true }
+wgpu = { workspace = true }
+bytemuck = { workspace = true }
+max-geom = { workspace = true }
+max-core = { workspace = true }
+
+[dev-dependencies]
+pollster = "0.4"
+png = "0.17"
