@@ -1,0 +1,39 @@
+name: Build Windows App
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  # Позволяет запускать сборку вручную из вкладки Actions на GitHub
+  workflow_dispatch:
+
+jobs:
+  build:
+    # Используем виртуальную машину с Windows
+    runs-on: windows-latest
+
+    steps:
+      # 1. Скачиваем исходный код из репозитория
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Устанавливаем актуальный компилятор Rust
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      # 3. Кэшируем зависимости (Cargo), чтобы следующие сборки шли быстрее
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      # 4. Собираем проект в релизном режиме (оптимизированный .exe)
+      - name: Build release binary
+        run: cargo build --release
+
+      # 5. Загружаем готовый .exe файл в артефакты сборки, чтобы его можно было скачать
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-app
+          # ЗАМЕНИТЕ 'my_app' на название вашего пакета из файла Cargo.toml
+          path: target/release/3d-shadow-xr.exe
